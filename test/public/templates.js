@@ -180,4 +180,13 @@ describe('Templates', function () {
       html.should.containEql('id="log-output"')
     })
   })
+
+  describe('Theme picker', function () {
+    it('should check the selected theme', function () {
+      var html = render('navigation.html', { isActiveRoute: function () { return '' }, theme: 'dark' })
+      html.should.containEql('data-value="dark" role="menuitemradio" aria-checked="true"')
+      html.should.containEql('data-value="light" role="menuitemradio" aria-checked="false"')
+      html.should.containEql('data-value="system" role="menuitemradio" aria-checked="false"')
+    })
+  })
 })

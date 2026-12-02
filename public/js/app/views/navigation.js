@@ -7,6 +7,7 @@ var BootstrapModal = require('backbone.bootstrap-modal')
 var GameInstallView = require('app/views/game/install')
 var ServersListView = require('app/views/navigation/servers/list')
 var SettingsView = require('app/views/settings')
+var theme = require('app/theme')
 var tpl = require('tpl/navigation.html')
 
 module.exports = Marionette.ItemView.extend({
@@ -17,11 +18,13 @@ module.exports = Marionette.ItemView.extend({
       isActiveRoute: function (route) {
         var fragment = Backbone.history.fragment || '' // Undefined until the router started
         return fragment === route || (route && fragment.indexOf(route + '/') === 0) ? 'active' : ''
-      }
+      },
+      theme: theme.get()
     }
   },
 
   events: {
+    'click .theme-option': 'setTheme',
     'click #install-game': 'installGame',
     'click #settings': 'settings',
     'click #logout': 'logout'
@@ -44,6 +47,15 @@ module.exports = Marionette.ItemView.extend({
     this.serversListView.setElement('#servers-list')
     this.serversListView.render()
     this.renderUser()
+  },
+
+  setTheme: function (event) {
+    event.preventDefault()
+    var value = $(event.currentTarget).data('value')
+    theme.set(value)
+    this.$('.theme-option').each(function () {
+      $(this).attr('aria-checked', String($(this).data('value') === value))
+    })
   },
 
   settings: function (event) {
