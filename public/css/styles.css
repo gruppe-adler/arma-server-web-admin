@@ -118,3 +118,340 @@ img.user-avatar {
 .log-viewer .log-placeholder {
   color: #808080;
 }
+
+/* Theme picker in the user menu */
+.theme-check {
+  margin-right: 6px;
+}
+
+.theme-option[aria-checked="false"] .theme-check {
+  visibility: hidden;
+}
+
+/* Dark theme, html[data-theme] is set by app/theme.js */
+html[data-theme="dark"] {
+  --dark-bg: #181a1f;
+  --dark-surface: #22252b;
+  --dark-surface-raised: #2a2e35;
+  --dark-input: #14161a;
+  --dark-hover: #323741;
+  --dark-border: #3a3f48;
+  --dark-text: #dde1e6;
+  --dark-text-muted: #9aa3ad;
+  --dark-link: #6ea8fe;
+  --dark-link-hover: #9ec5fe;
+
+  color-scheme: dark; /* Native scrollbars, selects and file inputs */
+}
+
+html[data-theme="dark"] body {
+  background-color: var(--dark-bg);
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] a:not(.btn),
+html[data-theme="dark"] .btn-link {
+  color: var(--dark-link);
+}
+
+html[data-theme="dark"] a:not(.btn):hover,
+html[data-theme="dark"] a:not(.btn):focus,
+html[data-theme="dark"] .btn-link:hover,
+html[data-theme="dark"] .btn-link:focus {
+  color: var(--dark-link-hover);
+}
+
+html[data-theme="dark"] hr {
+  border-top-color: var(--dark-border);
+}
+
+html[data-theme="dark"] code {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: #f08db0;
+}
+
+html[data-theme="dark"] .text-muted,
+html[data-theme="dark"] .help-block {
+  color: var(--dark-text-muted);
+}
+
+html[data-theme="dark"] .text-primary { color: var(--dark-link); }
+html[data-theme="dark"] .text-success { color: #7cc68a; }
+html[data-theme="dark"] .text-info { color: #6ec1e4; }
+html[data-theme="dark"] .text-warning { color: #e0b84f; }
+html[data-theme="dark"] .text-danger { color: #ef8683; }
+
+/* Navbar */
+html[data-theme="dark"] .navbar-default {
+  background-color: var(--dark-surface);
+  border-color: var(--dark-border);
+}
+
+html[data-theme="dark"] .navbar-default .navbar-brand,
+html[data-theme="dark"] .navbar-default .navbar-brand:hover,
+html[data-theme="dark"] .navbar-default .navbar-brand:focus {
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] .navbar-default .navbar-nav > li > a {
+  color: var(--dark-text-muted);
+}
+
+html[data-theme="dark"] .navbar-default .navbar-nav > li > a:hover,
+html[data-theme="dark"] .navbar-default .navbar-nav > li > a:focus {
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] .navbar-default .navbar-nav > .active > a,
+html[data-theme="dark"] .navbar-default .navbar-nav > .active > a:hover,
+html[data-theme="dark"] .navbar-default .navbar-nav > .active > a:focus,
+html[data-theme="dark"] .navbar-default .navbar-nav > .open > a,
+html[data-theme="dark"] .navbar-default .navbar-nav > .open > a:hover,
+html[data-theme="dark"] .navbar-default .navbar-nav > .open > a:focus {
+  background-color: var(--dark-surface-raised);
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] .navbar-default .navbar-collapse {
+  border-color: var(--dark-border);
+}
+
+html[data-theme="dark"] .navbar-default .navbar-toggle {
+  border-color: var(--dark-border);
+}
+
+html[data-theme="dark"] .navbar-default .navbar-toggle:hover,
+html[data-theme="dark"] .navbar-default .navbar-toggle:focus {
+  background-color: var(--dark-hover);
+}
+
+html[data-theme="dark"] .navbar-default .navbar-toggle .icon-bar {
+  background-color: var(--dark-text-muted);
+}
+
+/* Dropdowns, including the expanded ones in the collapsed mobile navbar */
+html[data-theme="dark"] .dropdown-menu {
+  background-color: var(--dark-surface);
+  border-color: var(--dark-border);
+}
+
+html[data-theme="dark"] .dropdown-menu > li > a,
+html[data-theme="dark"] .navbar-default .navbar-nav .open .dropdown-menu > li > a {
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] .dropdown-menu > li > a:hover,
+html[data-theme="dark"] .dropdown-menu > li > a:focus,
+html[data-theme="dark"] .navbar-default .navbar-nav .open .dropdown-menu > li > a:hover,
+html[data-theme="dark"] .navbar-default .navbar-nav .open .dropdown-menu > li > a:focus {
+  background-color: var(--dark-hover);
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] .dropdown-menu .divider {
+  background-color: var(--dark-border);
+}
+
+html[data-theme="dark"] .dropdown-header {
+  color: var(--dark-text-muted);
+}
+
+/* Tables */
+html[data-theme="dark"] .table > thead > tr > th,
+html[data-theme="dark"] .table > thead > tr > td,
+html[data-theme="dark"] .table > tbody > tr > th,
+html[data-theme="dark"] .table > tbody > tr > td,
+html[data-theme="dark"] .table > tfoot > tr > th,
+html[data-theme="dark"] .table > tfoot > tr > td {
+  border-color: var(--dark-border);
+}
+
+html[data-theme="dark"] .table-striped > tbody > tr:nth-of-type(odd) {
+  background-color: rgba(255, 255, 255, 0.03);
+}
+
+html[data-theme="dark"] .table-hover > tbody > tr:hover {
+  background-color: var(--dark-hover);
+}
+
+/* Forms */
+html[data-theme="dark"] .form-control,
+html[data-theme="dark"] .input-group-addon {
+  background-color: var(--dark-input);
+  border-color: var(--dark-border);
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] .form-control:focus {
+  border-color: #66afe9;
+}
+
+html[data-theme="dark"] .form-control::placeholder {
+  color: #6b737d;
+}
+
+html[data-theme="dark"] .form-control[disabled],
+html[data-theme="dark"] .form-control[readonly],
+html[data-theme="dark"] fieldset[disabled] .form-control {
+  background-color: var(--dark-surface-raised);
+  color: var(--dark-text-muted);
+}
+
+html[data-theme="dark"] legend {
+  border-bottom-color: var(--dark-border);
+  color: var(--dark-text);
+}
+
+/* Buttons */
+html[data-theme="dark"] .btn-default {
+  background-color: var(--dark-surface-raised);
+  border-color: var(--dark-border);
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] .btn-default:hover,
+html[data-theme="dark"] .btn-default:focus,
+html[data-theme="dark"] .btn-default:active,
+html[data-theme="dark"] .btn-default.active,
+html[data-theme="dark"] .open > .dropdown-toggle.btn-default {
+  background-color: var(--dark-hover);
+  border-color: #4a505a;
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] .close {
+  color: var(--dark-text);
+  text-shadow: none;
+}
+
+/* Tabs */
+html[data-theme="dark"] .nav-tabs {
+  border-bottom-color: var(--dark-border);
+}
+
+html[data-theme="dark"] .nav > li > a:hover,
+html[data-theme="dark"] .nav > li > a:focus {
+  background-color: var(--dark-hover);
+}
+
+html[data-theme="dark"] .nav-tabs > li > a:hover {
+  border-color: var(--dark-hover) var(--dark-hover) var(--dark-border);
+}
+
+html[data-theme="dark"] .nav-tabs > li.active > a,
+html[data-theme="dark"] .nav-tabs > li.active > a:hover,
+html[data-theme="dark"] .nav-tabs > li.active > a:focus {
+  background-color: var(--dark-bg);
+  border-color: var(--dark-border) var(--dark-border) transparent;
+  color: var(--dark-text);
+}
+
+/* Panels, wells, list groups and progress bars */
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .list-group-item {
+  background-color: var(--dark-surface);
+  border-color: var(--dark-border);
+}
+
+html[data-theme="dark"] .panel-default > .panel-heading {
+  background-color: var(--dark-surface-raised);
+  border-color: var(--dark-border);
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] .panel-footer {
+  background-color: var(--dark-surface-raised);
+  border-top-color: var(--dark-border);
+}
+
+html[data-theme="dark"] .well {
+  background-color: var(--dark-surface);
+  border-color: var(--dark-border);
+}
+
+html[data-theme="dark"] .progress {
+  background-color: var(--dark-surface-raised);
+}
+
+/* Alerts and notifications */
+html[data-theme="dark"] .alert-success {
+  background-color: #1d3526;
+  border-color: #2b5a3c;
+  color: #a7dcb3;
+}
+
+html[data-theme="dark"] .alert-info {
+  background-color: #182f3c;
+  border-color: #25506a;
+  color: #a3d6ee;
+}
+
+html[data-theme="dark"] .alert-warning {
+  background-color: #3a3118;
+  border-color: #6a5622;
+  color: #ead592;
+}
+
+html[data-theme="dark"] .alert-danger {
+  background-color: #3e1f1f;
+  border-color: #6e3131;
+  color: #f3b0ae;
+}
+
+html[data-theme="dark"] .alert .alert-link {
+  color: inherit;
+}
+
+html[data-theme="dark"] .notifications .alert {
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.6);
+}
+
+/* Modals */
+html[data-theme="dark"] .modal-content {
+  background-color: var(--dark-surface);
+  border-color: var(--dark-border);
+}
+
+html[data-theme="dark"] .modal-header,
+html[data-theme="dark"] .modal-footer {
+  border-color: var(--dark-border);
+}
+
+/* SweetAlert dialogs */
+html[data-theme="dark"] .sweet-alert {
+  background-color: var(--dark-surface);
+}
+
+html[data-theme="dark"] .sweet-alert h2 {
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] .sweet-alert p {
+  color: var(--dark-text-muted);
+}
+
+/* These pieces mask parts of the animated success icon with the dialog background */
+html[data-theme="dark"] .sweet-alert .sa-icon.sa-success::before,
+html[data-theme="dark"] .sweet-alert .sa-icon.sa-success::after,
+html[data-theme="dark"] .sweet-alert .sa-icon.sa-success .sa-fix {
+  background-color: var(--dark-surface);
+}
+
+html[data-theme="dark"] .sweet-alert fieldset input {
+  background-color: var(--dark-input);
+  border-color: var(--dark-border);
+  color: var(--dark-text);
+}
+
+html[data-theme="dark"] .sweet-alert button.cancel {
+  background-color: #5a606b;
+}
+
+html[data-theme="dark"] .sweet-alert button.cancel:hover {
+  background-color: #6a717d;
+}
+
+/* The log viewer is already dark, set it apart from the page background */
+html[data-theme="dark"] .log-viewer {
+  border: 1px solid var(--dark-border);
+}
