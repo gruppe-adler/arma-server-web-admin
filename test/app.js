@@ -113,10 +113,10 @@ describe('App', function () {
         .end(done)
     })
 
-    it('should not delete paths outside of Workshop folder', function (done) {
+    it('should not delete paths outside of mod folders', function (done) {
       request(app)
         .delete('/api/mods/..%2F..')
-        .expect(400, 'Invalid Steam Workshop ID: ../..')
+        .expect(400, 'Invalid mod: ../..')
         .end(done)
     })
 

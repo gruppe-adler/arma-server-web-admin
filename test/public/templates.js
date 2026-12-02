@@ -68,6 +68,18 @@ describe('Templates', function () {
     })
   })
 
+  describe('Mod sources', function () {
+    it('should label mod sources', function () {
+      var html = render('mods/list_item.html', { cdlc: false, downloading: false, folder: null, id: '@dev', link: null, name: '@dev', needsUpdate: false, sourceLabel: 'Local' })
+      html.should.containEql('<span class="label label-default">Local</span>')
+    })
+
+    it('should label sources in server mods', function () {
+      var html = render('servers/mods/available/list_item.html', { cdlc: false, folder: null, link: null, name: '@dev', sourceLabel: 'Workshop', isDisabledButton: function () { return '' } })
+      html.should.containEql('<span class="label label-default">Workshop</span>')
+    })
+  })
+
   describe('Creator DLCs', function () {
     var cdlc = { cdlc: true, downloading: false, folder: null, id: 'gm', link: null, name: 'Global Mobilization', needsUpdate: false, path: '/arma3/gm' }
 

@@ -7,7 +7,8 @@ module.exports = Backbone.Model.extend({
     downloading: false,
     name: '',
     needsUpdate: false,
-    path: ''
+    path: '',
+    source: ''
   },
   idAttribute: 'id',
   urlRoot: '/api/mods/'

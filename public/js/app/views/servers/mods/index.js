@@ -55,9 +55,9 @@ module.exports = ModsView.extend({
     var mods = this.options.mods
     return this.model.get('mods')
       .map(function (id) {
-        var mod = mods.get(id)
+        var mod = mods.findMod(id)
         return {
-          id: id,
+          id: mod ? mod.get('id') : id,
           name: mod ? mod.get('name') : id
         }
       })
