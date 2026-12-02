@@ -133,6 +133,9 @@ if (require.main === module) {
   server.listen(config.port, config.host)
 }
 
+// Mod uploads can take longer than the default of 5 minutes
+server.requestTimeout = 0
+
 app.server = server
 
 module.exports = app
