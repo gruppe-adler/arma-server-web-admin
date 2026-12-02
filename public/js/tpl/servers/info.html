@@ -50,6 +50,22 @@
     </div>
   </div>
 
+<% if (typeof a3syncRepositories !== 'undefined' && a3syncRepositories.length) { %>
+  <div class="form-group">
+    <label class="col-sm-1 control-label">ArmA3Sync</label>
+    <div class="col-sm-11">
+      <p class="form-control-static">
+        <% a3syncRepositories.forEach(function (repository) { %>
+          <%- repository.name %>:
+          <a href="<%- repository.autoconfigUrl %>" target="_blank" rel="noopener noreferrer"><%- repository.autoconfigUrl %></a>
+          <br>
+        <% }) %>
+        <small class="text-muted">Players add the repository in ArmA3Sync with the autoconfig URL and select the event <strong><%- title %></strong>.</small>
+      </p>
+    </div>
+  </div>
+<% } %>
+
 <% if (processes) { %>
   <div class="form-group">
     <label class="col-sm-1 control-label">Processes</label>

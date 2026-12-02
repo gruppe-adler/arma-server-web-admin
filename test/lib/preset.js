@@ -13,6 +13,9 @@ var modsManager = {
     if (id === '@ace') {
       return { id: '@ace', name: 'ACE3', local: true, workshopId: '463939057' }
     }
+    if (id === 'repo/@tfar') {
+      return { id: 'repo/@tfar', name: 'TFAR', local: true, repository: 'Adler', source: 'a3sync' }
+    }
   }
 }
 
@@ -58,6 +61,23 @@ describe('preset()', function () {
     var html = preset({ id: 'main', title: 'Main', mods: ['463939057'] }, modsManager)
     html.should.not.containEql('<script>')
     html.should.containEql('&lt;script&gt;alert(1)&lt;/script&gt;')
+  })
+
+  it('should link ArmA3Sync autoconfig of repositories with mods of the server', function () {
+    var repositories = [
+      { name: 'Adler', autoconfigUrl: 'https://mods.example.org/adler/.a3s/autoconfig' },
+      { name: 'Other', autoconfigUrl: 'https://mods.example.org/other/.a3s/autoconfig' }
+    ]
+    var html = preset({ id: 'main', title: 'Main <Server>', mods: ['repo/@tfar'] }, modsManager, repositories)
+    html.should.containEql('ArmA3Sync repository <strong>Adler</strong>')
+    html.should.containEql('<a href="https://mods.example.org/adler/.a3s/autoconfig" data-type="Link">')
+    html.should.containEql('select the event <strong>Main &lt;Server&gt;</strong>')
+    html.should.not.containEql('Other')
+    html.should.not.containEql('TFAR')
+  })
+
+  it('should not mention ArmA3Sync without repository mods', function () {
+    html.should.not.containEql('ArmA3Sync')
   })
 
   it('should leave out DLC list without Creator DLCs', function () {

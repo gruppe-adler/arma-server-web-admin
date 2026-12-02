@@ -8,6 +8,7 @@ module.exports = Backbone.Model.extend({
     name: '',
     needsUpdate: false,
     path: '',
+    repository: '',
     source: ''
   },
   idAttribute: 'id',

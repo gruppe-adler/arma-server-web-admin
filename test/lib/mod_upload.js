@@ -56,7 +56,7 @@ describe('ModUploads', function () {
       upload(files, function (err, result) {
         ;(err === null).should.be.true()
         mods.find(path.join(devPath, '@dev').split(path.sep).join('/')).should.have.properties({ name: 'Dev', source: 'local' })
-        result.should.have.properties({ conflicts: [], folder: devPath, mods: ['@dev'] })
+        result.should.have.properties({ conflicts: [], folder: devPath, mods: ['@dev'], repository: null })
         devFolders().should.eql(['@dev'])
         fs.readFileSync(path.join(devPath, '@dev', 'addons', 'dev_main.pbo'), 'utf8').should.eql('pbo')
         fs.existsSync(files[0].path).should.be.false()

@@ -11,6 +11,7 @@ var LogView = require('app/views/logs/view')
 var MissionsView = require('app/views/missions/index')
 var ModsView = require('app/views/mods/index')
 var ServerView = require('app/views/servers/view')
+var A3Sync = require('app/collections/a3sync')
 var Logs = require('app/collections/logs')
 var Missions = require('app/collections/missions')
 var GameInstall = require('app/models/game_install')
@@ -24,6 +25,7 @@ var mods = new Mods()
 var settings = new Settings()
 var servers = new Servers()
 var gameInstall = new GameInstall()
+var a3sync = new A3Sync()
 var layoutView = new LayoutView({ el: $body }).render()
 
 module.exports = Backbone.Router.extend({
@@ -70,6 +72,9 @@ module.exports = Backbone.Router.extend({
     socket.on('gameInstall', function (status) {
       gameInstall.set(status)
     })
+    socket.on('a3sync', function (repositories) {
+      a3sync.set(repositories)
+    })
   },
 
   home: function () {
@@ -91,7 +96,7 @@ module.exports = Backbone.Router.extend({
   },
 
   mods: function () {
-    layoutView.content.show(new ModsView({ mods: mods, settings: settings }))
+    layoutView.content.show(new ModsView({ a3sync: a3sync, mods: mods, settings: settings }))
   },
 
   server: function (id) {
@@ -99,6 +104,7 @@ module.exports = Backbone.Router.extend({
     if (server) {
       layoutView.content.show(new ServerView({
         model: server,
+        a3sync: a3sync,
         missions: missions,
         mods: mods
       }))

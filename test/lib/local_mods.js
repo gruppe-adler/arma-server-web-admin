@@ -100,6 +100,13 @@ describe('LocalMods', function () {
       })
     })
 
+    it('should mark ArmA3Sync repository mods', function (done) {
+      updateMods({}, { source: 'a3sync', repository: 'Adler' }, function (mods) {
+        mods.find('@cba_a3').should.have.properties({ addonName: '@cba_a3', repository: 'Adler', source: 'a3sync' })
+        done()
+      })
+    })
+
     it('should skip folders listed by another source', function (done) {
       updateMods({}, { ignore: [path.join(gamePath, '@ace')] }, function (mods, list) {
         ids(list).should.eql(['@cba_a3'])

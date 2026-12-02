@@ -14,6 +14,7 @@ A simple to use web admin panel for Arma servers.
 - Upload missions from your local computer and from Steam Workshop to the server
 - Search, download and update mods from Steam Workshop
 - Local and dev mods next to Workshop mods, uploaded as zip file or folder
+- Build ArmA3Sync repositories with an event per server
 
 ## Requirements
 
@@ -45,6 +46,7 @@ game | Which game server to launch, see above
 path | Folder path to game server
 modsPath | Folder with local `@mods`, absolute or relative to `path`. Defaults to `path`
 localMods | Extra folders with local `@mods`, for example dev builds, absolute or relative to `path`
+a3sync | ArmA3Sync repositories, see [ArmA3Sync](#arma3sync)
 port | Web port to use
 host | IP or Hostname to listen on
 type | Which kind of server to use, can be 'linux', 'windows' or 'wine'
@@ -66,6 +68,7 @@ suffix | Text appended to all game servers name
 Each server has a public mod list at `/presets/<server id>.html`, linked on the server's info page.
 Players can open it in a browser and drag the file onto the Arma 3 Launcher, or import it in the launcher under Mods, Preset, Import.
 It lists the server's Steam Workshop mods and Creator DLCs and is available without logging in.
+Servers with mods of an [ArmA3Sync](#arma3sync) repository also link its autoconfig and name their event.
 
 ## How to Use
 
@@ -96,16 +99,35 @@ It can also be disabled manually.
 
 ### Local Mods
 
-The mods list shows the installed Creator DLCs, Steam Workshop mods and the `@mod` folders of the game folder (or `modsPath`) and of each `localMods` folder, all of them can be added to servers.
+The mods list shows the installed Creator DLCs, Steam Workshop mods and the `@mod` folders of the game folder (or `modsPath`), of each `localMods` folder and of each ArmA3Sync repository, all of them can be added to servers.
 Mod names are read from `mod.cpp`, mods installed by the Arma 3 Launcher link to their Workshop page from `meta.cpp`.
 Local mods are launched relative to the game folder when they are inside it, otherwise with their full path.
 
 **Upload mod** on the mods page adds a mod to one of these folders, either as zip file (for example a HEMTT release, with the `@mod` folder or only its `addons`) or by selecting the `@mod` folder in the browser.
 Folders without `@` get one, a mod that already exists is replaced after confirming, the old folder is swapped for the new one at once.
+Uploads into an ArmA3Sync repository are published with the next build of the repository.
 Behind a reverse proxy, allow large request bodies for `/api/mods/upload`, e.g. `client_max_body_size 0;` in nginx.
 
 Steam Workshop and SteamCMD are optional. Without a `steam` config, or with `steam.enabled` set to `false`, only Creator DLCs and local mods are listed.
 Downloading mods and installing Arma 3 are not available then, local mods can still be deleted.
+
+### ArmA3Sync
+
+Each entry of `a3sync` is a folder of `@mods` that is published as an [ArmA3Sync](https://forums.bohemia.net/forums/topic/152942-arma3sync-launcher-and-addons-synchronization-software-for-arma-3/) repository over HTTP or HTTPS:
+
+```js
+a3sync: [
+  { name: 'Adler', path: '/srv/a3sync/adler', url: 'https://mods.example.org/adler/' }
+]
+```
+
+The mods page lists the repositories with a **Build repository** button. Building writes the repository files like ArmA3Sync (`.a3s/sync`, `serverinfo`, `changelogs`, `autoconfig` and a `.zsync` file next to each file), it is needed after mods in the folder changed. Repositories built by ArmA3Sync continue with their revision.
+Every server with mods of a repository becomes an ArmA3Sync event named after the server and a favorite server in the autoconfig that joins with that event, both are updated when servers are saved. The game servers are added with the host of `url`, set `serverHost` if they run elsewhere. Server passwords are not part of the public autoconfig. Events and favorite servers created in ArmA3Sync itself are kept.
+Players add the repository in ArmA3Sync with the autoconfig URL `<url>.a3s/autoconfig`, shown on the mods page, the server info and the launcher preset, and select the event of the server.
+Workshop mods and Creator DLCs cannot be part of an ArmA3Sync repository, the launcher preset lists them.
+
+The repository folder has to be served at `url`, by a web server or by the web admin itself with `serve: true` at `/a3sync/<name>/` without login.
+Building needs `zsyncmake` from zsync (`sudo apt-get install zsync`, included in the Docker image).
 
 ### SteamCMD
 

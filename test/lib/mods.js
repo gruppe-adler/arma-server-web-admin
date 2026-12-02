@@ -38,16 +38,21 @@ describe('Mods', function () {
   })
 
   describe('localSources()', function () {
-    it('should list game folder and local folders once', function () {
+    it('should list ArmA3Sync repositories, game folder and local folders once', function () {
       var sources = Mods.localSources({
         path: gamePath,
-        localMods: [devPath, gamePath, 'repo']
+        localMods: [devPath, gamePath],
+        a3sync: [{ name: 'Adler', path: 'repo' }]
       })
 
       sources.map(function (source) {
-        return source.root
-      }).should.eql([gamePath, devPath, path.join(gamePath, 'repo')])
-      sources[0].ignore.should.eql([path.join(gamePath, 'repo')])
+        return [source.root, source.source]
+      }).should.eql([
+        [path.join(gamePath, 'repo'), 'a3sync'],
+        [gamePath, 'local'],
+        [devPath, 'local']
+      ])
+      sources[1].ignore.should.eql([path.join(gamePath, 'repo')])
     })
 
     it('should use modsPath instead of the game folder', function () {
@@ -61,7 +66,8 @@ describe('Mods', function () {
     it('should list Creator DLCs, Workshop mods and local mods together', function (done) {
       var mods = new Mods({
         path: gamePath,
-        localMods: [devPath, 'repo'],
+        localMods: [devPath],
+        a3sync: [{ name: 'Adler', path: 'repo' }],
         steam: {}
       })
       mods.workshop.workshop.mods = function (cb) {
@@ -77,7 +83,7 @@ describe('Mods', function () {
         ;(err === null).should.be.true()
         emitted.should.eql(1)
         ids(list).should.eql(['gm', '450814997', 'repo/@ace', '@cba_a3', posix(path.join(devPath, '@dev'))])
-        mods.find('repo/@ace').should.have.properties({ source: 'local', addonName: '@ace' })
+        mods.find('repo/@ace').should.have.properties({ source: 'a3sync', repository: 'Adler', addonName: '@ace' })
         mods.find('450814997').should.have.property('source', 'workshop')
         done()
       })
