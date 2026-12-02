@@ -1,0 +1,30 @@
+<form class="form" role="form">
+  <div class="form-group">
+    <label for="upload-folder" class="control-label">Mod folder</label>
+    <select class="form-control folder" id="upload-folder">
+      <% modFolders.forEach(function (folder) { %>
+        <option value="<%- folder.id %>"><%- folder.label %></option>
+      <% }) %>
+    </select>
+  </div>
+
+  <div class="form-group">
+    <label for="upload-zip" class="control-label">Zip file</label>
+    <input type="file" class="zip" id="upload-zip" accept=".zip">
+    <p class="help-block">A zip with the @mod folder, e.g. a HEMTT release, or with addons of a single mod.</p>
+  </div>
+
+  <div class="form-group">
+    <label for="upload-directory" class="control-label">Or mod folder</label>
+    <input type="file" class="directory" id="upload-directory" webkitdirectory multiple>
+    <p class="help-block">Select the @mod folder, e.g. .hemttout/release/@mod.</p>
+  </div>
+
+  <div class="form-group">
+    <span class="help-block error text-danger"></span>
+  </div>
+
+  <div class="progress upload-progress" style="display: none;">
+    <div class="progress-bar progress-bar-striped active" role="progressbar" style="width: 0%"></div>
+  </div>
+</form>

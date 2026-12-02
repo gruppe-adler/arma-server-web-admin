@@ -6,6 +6,7 @@ var BootstrapModal = require('backbone.bootstrap-modal')
 var DownloadFormView = require('app/views/mods/download/form')
 var ListView = require('app/views/mods/list')
 var SearchFormView = require('app/views/mods/search/form')
+var UploadFormView = require('app/views/mods/upload/form')
 var tpl = require('tpl/mods/index.html')
 
 var template = _.template(tpl)
@@ -27,6 +28,7 @@ module.exports = Marionette.LayoutView.extend({
     'click #download': 'download',
     'click #refresh': 'refresh',
     'click #search': 'search',
+    'click #upload': 'upload',
     'keyup #filterMods': 'updateFilter'
   },
 
@@ -76,6 +78,20 @@ module.exports = Marionette.LayoutView.extend({
 
       }
     })
+  },
+
+  upload: function (event) {
+    event.preventDefault()
+    var view = new UploadFormView({ settings: this.options.settings })
+    var modal = new BootstrapModal({
+      title: 'Upload mod',
+      content: view,
+      animate: true,
+      cancelText: 'Close',
+      okText: 'Upload'
+    })
+    view.modal = modal
+    modal.open()
   },
 
   search: function (event) {

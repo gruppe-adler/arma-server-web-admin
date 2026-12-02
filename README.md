@@ -13,7 +13,7 @@ A simple to use web admin panel for Arma servers.
 - Download game logs
 - Upload missions from your local computer and from Steam Workshop to the server
 - Search, download and update mods from Steam Workshop
-- Local and dev mods next to Workshop mods
+- Local and dev mods next to Workshop mods, uploaded as zip file or folder
 
 ## Requirements
 
@@ -99,6 +99,10 @@ It can also be disabled manually.
 The mods list shows the installed Creator DLCs, Steam Workshop mods and the `@mod` folders of the game folder (or `modsPath`) and of each `localMods` folder, all of them can be added to servers.
 Mod names are read from `mod.cpp`, mods installed by the Arma 3 Launcher link to their Workshop page from `meta.cpp`.
 Local mods are launched relative to the game folder when they are inside it, otherwise with their full path.
+
+**Upload mod** on the mods page adds a mod to one of these folders, either as zip file (for example a HEMTT release, with the `@mod` folder or only its `addons`) or by selecting the `@mod` folder in the browser.
+Folders without `@` get one, a mod that already exists is replaced after confirming, the old folder is swapped for the new one at once.
+Behind a reverse proxy, allow large request bodies for `/api/mods/upload`, e.g. `client_max_body_size 0;` in nginx.
 
 Steam Workshop and SteamCMD are optional. Without a `steam` config, or with `steam.enabled` set to `false`, only Creator DLCs and local mods are listed.
 Downloading mods and installing Arma 3 are not available then, local mods can still be deleted.

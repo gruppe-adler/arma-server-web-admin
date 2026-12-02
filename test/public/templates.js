@@ -80,6 +80,16 @@ describe('Templates', function () {
     })
   })
 
+  describe('Mod upload', function () {
+    it('should offer mod folders, zip files and folders', function () {
+      var html = render('mods/upload/form.html', { modFolders: [{ id: '0', label: 'Game folder' }, { id: '1', label: payload }] })
+      html.should.containEql('<option value="0">Game folder</option>')
+      html.should.not.containEql(payload)
+      html.should.containEql('accept=".zip"')
+      html.should.containEql('webkitdirectory')
+    })
+  })
+
   describe('Creator DLCs', function () {
     var cdlc = { cdlc: true, downloading: false, folder: null, id: 'gm', link: null, name: 'Global Mobilization', needsUpdate: false, path: '/arma3/gm' }
 
