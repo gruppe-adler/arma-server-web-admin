@@ -2,13 +2,13 @@ const express = require('express')
 const request = require('supertest')
 require('should')
 
-const LocalMods = require('../../lib/local_mods.js')
+const Mods = require('../../lib/mods.js')
 const modsRoute = require('../../routes/mods.js')
 
 describe('mods route with local mods', function () {
   const app = express()
   app.use(express.json())
-  app.use('/api/mods', modsRoute(new LocalMods({ path: '/nonexistent' })))
+  app.use('/api/mods', modsRoute(new Mods({ path: '/nonexistent' })))
 
   it('should not download from Steam Workshop', function (done) {
     request(app)

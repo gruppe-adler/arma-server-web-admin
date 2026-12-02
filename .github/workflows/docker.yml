@@ -27,7 +27,7 @@ jobs:
         with:
           registry: dhi.io
           username: ${{ secrets.DOCKERHUB_USERNAME }}
-          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          password: ${{ secrets.DOCKERHUB_PAT_BLECHADLER }}
 
       - name: Log in to GitHub Container Registry
         if: github.event_name != 'pull_request'

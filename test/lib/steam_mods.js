@@ -1,5 +1,3 @@
-var fs = require('fs')
-var os = require('os')
 var path = require('path')
 require('should')
 
@@ -67,49 +65,34 @@ describe('SteamMods', function () {
   })
 
   describe('updateMods()', function () {
-    describe('with Creator DLCs', function () {
-      var gamePath
-      var workshopMod = { id: '450814997', name: 'CBA_A3', path: '/steam/450814997' }
+    var workshopMod = { id: '450814997', name: 'CBA_A3', path: '/steam/450814997' }
 
-      before(function () {
-        gamePath = fs.mkdtempSync(path.join(os.tmpdir(), 'arma-steam-mods-test-'))
-        fs.mkdirSync(path.join(gamePath, 'gm', 'addons'), { recursive: true })
+    it('should list Workshop mods with their source', function (done) {
+      var steamMods = new SteamMods({ steam: {} })
+      steamMods.workshop.mods = function (cb) {
+        cb(null, [workshopMod])
+      }
+      steamMods.updateMods(function (err, mods) {
+        ;(err === null).should.be.true()
+        mods.should.eql([Object.assign({ source: 'workshop' }, workshopMod)])
+        done()
       })
+    })
 
-      after(function () {
-        fs.rmSync(gamePath, { recursive: true, force: true })
+    it('should keep Workshop mods when Steam cannot be reached', function (done) {
+      var steamMods = new SteamMods({ steam: {} })
+      steamMods.mods = [workshopMod]
+      steamMods.workshop.mods = function (cb) {
+        cb(new Error('Steam API unavailable'))
+      }
+      steamMods.on('notification', function () {})
+      steamMods.on('mods', function (mods) {
+        mods.map(function (mod) {
+          return mod.id
+        }).should.eql(['450814997'])
+        done()
       })
-
-      it('should list Creator DLCs before Workshop mods', function (done) {
-        var steamMods = new SteamMods({ path: gamePath, steam: {} })
-        steamMods.workshop.mods = function (cb) {
-          cb(null, [workshopMod])
-        }
-        steamMods.on('mods', function (mods) {
-          mods.map(function (mod) {
-            return mod.id
-          }).should.eql(['gm', '450814997'])
-          steamMods.find('gm').should.have.property('cdlc', true)
-          done()
-        })
-        steamMods.updateMods()
-      })
-
-      it('should keep Workshop mods when Steam cannot be reached', function (done) {
-        var steamMods = new SteamMods({ path: gamePath, steam: {} })
-        steamMods.mods = [workshopMod]
-        steamMods.workshop.mods = function (cb) {
-          cb(new Error('Steam API unavailable'))
-        }
-        steamMods.on('notification', function () {})
-        steamMods.on('mods', function (mods) {
-          mods.map(function (mod) {
-            return mod.id
-          }).should.eql(['gm', '450814997'])
-          done()
-        })
-        steamMods.updateMods()
-      })
+      steamMods.updateMods()
     })
 
     it('should notify when mods cannot be loaded', function (done) {
@@ -139,7 +122,7 @@ describe('SteamMods', function () {
       var steamMods = new SteamMods({ steam: { path: emptySteamPath } })
       steamMods.workshop.currentDownloads['450814997'] = true
       steamMods.on('mods', function (mods) {
-        mods.should.eql([{ downloading: true, id: '450814997', name: '450814997', needsUpdate: true, path: null }])
+        mods.should.eql([{ downloading: true, id: '450814997', name: '450814997', needsUpdate: true, path: null, source: 'workshop' }])
         done()
       })
       steamMods.updateMods()

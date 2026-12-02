@@ -13,6 +13,7 @@ A simple to use web admin panel for Arma servers.
 - Download game logs
 - Upload missions from your local computer and from Steam Workshop to the server
 - Search, download and update mods from Steam Workshop
+- Local and dev mods next to Workshop mods
 
 ## Requirements
 
@@ -42,7 +43,8 @@ Key | Description
 --- | ---
 game | Which game server to launch, see above
 path | Folder path to game server
-modsPath | Folder with local mods when Steam Workshop is disabled, absolute or relative to `path`. Defaults to `path`
+modsPath | Folder with local `@mods`, absolute or relative to `path`. Defaults to `path`
+localMods | Extra folders with local `@mods`, for example dev builds, absolute or relative to `path`
 port | Web port to use
 host | IP or Hostname to listen on
 type | Which kind of server to use, can be 'linux', 'windows' or 'wine'
@@ -94,8 +96,11 @@ It can also be disabled manually.
 
 ### Local Mods
 
-Steam Workshop and SteamCMD are optional. Without a `steam` config, or with `steam.enabled` set to `false`, the mods list shows the `@mod` folders of the game folder or of `modsPath` together with the installed Creator DLCs.
+The mods list shows the installed Creator DLCs, Steam Workshop mods and the `@mod` folders of the game folder (or `modsPath`) and of each `localMods` folder, all of them can be added to servers.
 Mod names are read from `mod.cpp`, mods installed by the Arma 3 Launcher link to their Workshop page from `meta.cpp`.
+Local mods are launched relative to the game folder when they are inside it, otherwise with their full path.
+
+Steam Workshop and SteamCMD are optional. Without a `steam` config, or with `steam.enabled` set to `false`, only Creator DLCs and local mods are listed.
 Downloading mods and installing Arma 3 are not available then, local mods can still be deleted.
 
 ### SteamCMD
@@ -130,7 +135,7 @@ docker login dhi.io
 docker build -t arma-server-web-admin .
 ```
 
-The GitHub Action needs the repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` (a read-only Docker Hub access token) to pull the base images.
+The GitHub Action needs the secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_PAT_BLECHADLER` (a read-only Docker Hub access token of that user) to pull the base images.
 
 ### Example
 
