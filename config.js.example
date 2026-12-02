@@ -4,6 +4,15 @@ module.exports = {
   modsPath: '', // Folder with local @mods, absolute or relative to path, defaults to the game folder
   localMods: [ // Extra folders with local @mods, e.g. dev builds, listed next to Steam Workshop mods
   ],
+  a3sync: [ // ArmA3Sync repositories, their @mods are listed as local mods and built for ArmA3Sync clients
+    // {
+    //   name: 'Repository', // Repository name shown in ArmA3Sync
+    //   path: '/srv/a3sync/repository', // Folder with the @mods, absolute or relative to path
+    //   url: 'https://mods.example.org/repository/', // Public http(s) URL of the folder
+    //   serverHost: '', // Address of the game servers in the autoconfig, defaults to the host of url
+    //   serve: false, // Serve the folder without login at /a3sync/<name>/, url must point there
+    // },
+  ],
   port: 2001,
   host: '0.0.0.0', // Can be either an IP or a Hostname
   type: 'linux', // Can be either linux, windows or wine

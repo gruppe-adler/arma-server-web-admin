@@ -29,6 +29,7 @@ module.exports = Marionette.ItemView.extend({
 
     var source = this.model.get('source')
     var sourceLabels = {
+      a3sync: 'A3Sync ' + this.model.get('repository'),
       local: 'Local',
       workshop: 'Workshop'
     }
@@ -36,6 +37,7 @@ module.exports = Marionette.ItemView.extend({
     return {
       // Local mods show their folder when the name comes from mod.cpp
       folder: this.model.get('local') && this.model.get('name') !== id ? id : null,
+      sourceClass: source === 'a3sync' ? 'info' : 'default',
       sourceLabel: sourceLabels[source] || null,
       link: workshopId && !this.model.get('cdlc') ? 'https://steamcommunity.com/sharedfiles/filedetails/?id=' + encodeURIComponent(workshopId) : null
     }

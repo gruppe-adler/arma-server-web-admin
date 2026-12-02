@@ -8,7 +8,7 @@
     <span class="label label-default">Creator DLC</span>
   <% } %>
   <% if (typeof sourceLabel !== 'undefined' && sourceLabel) { %>
-    <span class="label label-default"><%- sourceLabel %></span>
+    <span class="label label-<%- sourceClass %>"><%- sourceLabel %></span>
   <% } %>
   <% if (folder) { %>
     <small class="text-muted"><%- folder %></small>

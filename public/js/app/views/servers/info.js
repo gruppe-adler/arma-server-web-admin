@@ -66,8 +66,16 @@ module.exports = Marionette.LayoutView.extend({
     }).filter(function (mod) {
       return mod
     })
+    var repositoryNames = _.uniq(mods.map(function (mod) {
+      return mod.get('repository')
+    }).filter(function (name) {
+      return name
+    }))
 
     return {
+      a3syncRepositories: (self.options.a3sync ? self.options.a3sync.toJSON() : []).filter(function (repository) {
+        return repositoryNames.indexOf(repository.name) >= 0
+      }),
       presetUrl: window.location.origin + '/presets/' + encodeURIComponent(self.model.get('id')) + '.html',
       mods: mods.map(function (mod) {
         return mod.get('name')

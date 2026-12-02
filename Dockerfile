@@ -2,12 +2,13 @@
 FROM dhi.io/node:22-dev AS build
 
 # SteamCMD and the Arma server need a 32-bit runtime, staged in /runtime for the runtime image.
+# zsyncmake of zsync builds ArmA3Sync repositories.
 # Debian's 32-bit packages depend on the exact versions of the 64-bit packages, DHI rebuilds those
 # with a +dhi version suffix of the same release, so the packages are unpacked without dpkg.
 RUN apt-get update \
   && mkdir -p /tmp/debs /runtime/usr/lib \
   && cd /tmp/debs \
-  && apt-get download libc6-i386 lib32gcc-s1 lib32stdc++6 lib32z1 tini \
+  && apt-get download libc6-i386 lib32gcc-s1 lib32stdc++6 lib32z1 tini zsync \
   && for deb in *.deb; do dpkg -x "$deb" /runtime; done \
   && ln -s ../lib32/ld-linux.so.2 /runtime/usr/lib/ld-linux.so.2 \
   && mv /runtime/usr/bin/tini-static /runtime/usr/bin/tini \

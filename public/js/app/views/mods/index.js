@@ -3,6 +3,7 @@ var _ = require('underscore')
 var Marionette = require('marionette')
 var BootstrapModal = require('backbone.bootstrap-modal')
 
+var A3SyncListView = require('app/views/mods/a3sync/list')
 var DownloadFormView = require('app/views/mods/download/form')
 var ListView = require('app/views/mods/list')
 var SearchFormView = require('app/views/mods/search/form')
@@ -21,6 +22,7 @@ module.exports = Marionette.LayoutView.extend({
   },
 
   regions: {
+    a3syncView: '#a3sync',
     listView: '#list'
   },
 
@@ -35,6 +37,10 @@ module.exports = Marionette.LayoutView.extend({
   initialize: function () {
     this.filterValue = ''
     this.modsListView = new ListView({ collection: this.options.mods, filterValue: this.filterValue })
+
+    if (this.options.a3sync) {
+      this.a3syncListView = new A3SyncListView({ collection: this.options.a3sync })
+    }
 
     if (this.options.settings) {
       this.listenTo(this.options.settings, 'change:workshop', function (settings, workshop) {
@@ -51,6 +57,9 @@ module.exports = Marionette.LayoutView.extend({
 
   onRender: function () {
     this.listView.show(this.modsListView)
+    if (this.a3syncListView) {
+      this.a3syncView.show(this.a3syncListView)
+    }
   },
 
   download: function (event) {

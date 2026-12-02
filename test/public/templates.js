@@ -69,24 +69,55 @@ describe('Templates', function () {
   })
 
   describe('Mod sources', function () {
-    it('should label mod sources', function () {
-      var html = render('mods/list_item.html', { cdlc: false, downloading: false, folder: null, id: '@dev', link: null, name: '@dev', needsUpdate: false, sourceLabel: 'Local' })
-      html.should.containEql('<span class="label label-default">Local</span>')
+    it('should label ArmA3Sync repository mods', function () {
+      var html = render('mods/list_item.html', { cdlc: false, downloading: false, folder: null, id: 'repo/@ace', link: null, name: '@ace', needsUpdate: false, sourceClass: 'info', sourceLabel: 'A3Sync Adler' })
+      html.should.containEql('<span class="label label-info">A3Sync Adler</span>')
     })
 
     it('should label sources in server mods', function () {
-      var html = render('servers/mods/available/list_item.html', { cdlc: false, folder: null, link: null, name: '@dev', sourceLabel: 'Workshop', isDisabledButton: function () { return '' } })
-      html.should.containEql('<span class="label label-default">Workshop</span>')
+      var html = render('servers/mods/available/list_item.html', { cdlc: false, folder: null, link: null, name: '@dev', sourceClass: 'default', sourceLabel: 'Local', isDisabledButton: function () { return '' } })
+      html.should.containEql('<span class="label label-default">Local</span>')
     })
   })
 
   describe('Mod upload', function () {
     it('should offer mod folders, zip files and folders', function () {
-      var html = render('mods/upload/form.html', { modFolders: [{ id: '0', label: 'Game folder' }, { id: '1', label: payload }] })
-      html.should.containEql('<option value="0">Game folder</option>')
+      var html = render('mods/upload/form.html', { modFolders: [{ id: '0', label: 'A3Sync Adler' }, { id: '1', label: payload }] })
+      html.should.containEql('<option value="0">A3Sync Adler</option>')
       html.should.not.containEql(payload)
       html.should.containEql('accept=".zip"')
       html.should.containEql('webkitdirectory')
+    })
+  })
+
+  describe('ArmA3Sync', function () {
+    var repository = { autoconfigUrl: 'https://mods.example.org/adler/.a3s/autoconfig', buildDate: null, buildDateFormatted: null, building: false, built: false, error: null, name: 'Adler', revision: null, url: 'https://mods.example.org/adler/' }
+
+    it('should explain the config without repositories', function () {
+      var html = render('mods/a3sync/list.html', {})
+      html.should.containEql('No ArmA3Sync repository configured')
+      html.should.containEql('<code>a3sync</code>')
+    })
+
+    it('should offer building a repository', function () {
+      var html = render('mods/a3sync/list_item.html', repository)
+      html.should.containEql('Not built')
+      html.should.containEql('Build repository')
+      html.should.containEql('>https://mods.example.org/adler/.a3s/autoconfig</a>')
+    })
+
+    it('should show revision, build progress and errors', function () {
+      var html = render('mods/a3sync/list_item.html', Object.assign({}, repository, { built: true, building: true, revision: 3, buildDateFormatted: 'today', error: payload }))
+      html.should.containEql('3')
+      html.should.containEql('Building')
+      html.should.not.containEql('Build repository')
+      html.should.not.containEql(payload)
+    })
+
+    it('should link autoconfig and event on server info', function () {
+      var html = render('servers/info.html', { id: 'test', title: 'Main <Server>', port: 2302, mods: [], presetUrl: '', pid: null, processes: null, state: null, a3syncRepositories: [repository] })
+      html.should.containEql('>https://mods.example.org/adler/.a3s/autoconfig</a>')
+      html.should.containEql('select the event <strong>Main &lt;Server&gt;</strong>')
     })
   })
 

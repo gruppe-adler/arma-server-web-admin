@@ -9,6 +9,7 @@ const { auth } = require('express-openid-connect')
 
 var config = require('./config')
 var webpackConfig = require('./webpack.config')
+var A3Sync = require('./lib/a3sync')
 var GameInstaller = require('./lib/game_installer')
 var Manager = require('./lib/manager')
 var Missions = require('./lib/missions')
@@ -27,10 +28,36 @@ var logs = new Logs(config)
 var missions = new Missions(config)
 var workshop = Settings.workshopEnabled(config)
 var mods = new Mods(config)
-mods.updateMods()
 
 var manager = new Manager(config, logs, mods)
+
+var a3sync = new A3Sync(config)
+a3sync.refresh()
+
+// ArmA3Sync events follow the mods of the servers, written once both are loaded
+var a3syncEventsTimeout = null
+var a3syncPending = 2
+function writeA3syncEvents () {
+  if (a3syncPending > 0) {
+    return
+  }
+
+  clearTimeout(a3syncEventsTimeout)
+  a3syncEventsTimeout = setTimeout(function () {
+    a3sync.writeEvents(manager.getServers(), mods)
+  }, 1000)
+}
+
+function a3syncLoaded () {
+  a3syncPending--
+  writeA3syncEvents()
+}
+
+manager.once('loaded', a3syncLoaded)
+manager.on('saved', writeA3syncEvents)
+mods.on('mods', writeA3syncEvents)
 manager.load()
+mods.updateMods(a3syncLoaded)
 
 var settings = new Settings(config)
 
@@ -41,7 +68,15 @@ app.get('/favicon.ico', function (req, res) {
 })
 
 // Registered before login, everything below requires Keycloak
-app.use('/presets', require('./routes/presets')(manager, mods))
+app.use('/presets', require('./routes/presets')(manager, mods, Settings.a3syncRepositories(config)))
+
+// ArmA3Sync clients download the repositories without login
+a3sync.repositories.filter(function (repository) {
+  return repository.serve
+}).forEach(function (repository) {
+  // Missing files are 404 for the client instead of a redirect to the login
+  app.use('/a3sync/' + encodeURIComponent(repository.name), serveStatic(repository.path, { dotfiles: 'allow', fallthrough: false, index: false }))
+})
 
 app.use(auth({ ...config.ssoConfig, idpLogout: true }))
 app.use(requiresRole(config.requiredRole))
@@ -69,6 +104,7 @@ app.get('/api/user', function (req, res) {
   })
 })
 
+app.use('/api/a3sync', require('./routes/a3sync')(a3sync, manager, mods))
 app.use('/api/logs', require('./routes/logs')(logs))
 app.use('/api/missions', require('./routes/missions')(missions))
 app.use('/api/mods', require('./routes/mods')(mods))
@@ -89,6 +125,7 @@ io.on('connection', function (socket) {
   socket.emit('mods', mods.mods)
   socket.emit('servers', manager.getServers())
   socket.emit('gameInstall', gameInstaller.status)
+  socket.emit('a3sync', a3sync.status())
 })
 
 missions.on('missions', function (missions) {
@@ -97,6 +134,10 @@ missions.on('missions', function (missions) {
 
 mods.on('mods', function (mods) {
   io.emit('mods', mods)
+})
+
+a3sync.on('status', function (status) {
+  io.emit('a3sync', status)
 })
 
 manager.on('servers', function () {
@@ -108,6 +149,7 @@ function sendNotification (notification) {
 }
 
 mods.on('notification', sendNotification)
+a3sync.on('notification', sendNotification)
 manager.on('notification', sendNotification)
 gameInstaller.on('notification', sendNotification)
 

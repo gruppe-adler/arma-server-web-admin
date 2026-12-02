@@ -11,7 +11,9 @@ function uploadedNotification (result) {
   notifications.show({
     type: 'success',
     title: 'Uploaded ' + result.mods.join(', '),
-    message: 'Added to ' + result.folder
+    message: result.repository
+      ? 'Build the ArmA3Sync repository ' + result.repository + ' to publish it'
+      : 'Added to ' + result.folder
   })
 }
 
