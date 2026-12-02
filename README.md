@@ -135,7 +135,7 @@ docker login dhi.io
 docker build -t arma-server-web-admin .
 ```
 
-The GitHub Action needs the repository secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_TOKEN` (a read-only Docker Hub access token) to pull the base images.
+The GitHub Action needs the secrets `DOCKERHUB_USERNAME` and `DOCKERHUB_PAT_BLECHADLER` (a read-only Docker Hub access token of that user) to pull the base images.
 
 ### Example
 
