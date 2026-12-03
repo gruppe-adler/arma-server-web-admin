@@ -4,6 +4,7 @@ require('should')
 var ArmaServer = require('arma-server')
 
 var GameDig = require('gamedig').GameDig
+var DockerLauncher = require('../../lib/docker_launcher.js')
 var Server = require('../../lib/server.js')
 
 var workshopPath = path.join(path.sep, 'steam', 'steamapps', 'workshop', 'content', '107410')
@@ -86,6 +87,17 @@ describe('Server', function () {
         return new Promise(function () {})
       }
       runningServer('cwa').queryStatus()
+    })
+
+    it('should query containers on other networks by name', function (done) {
+      GameDig.query = function (options) {
+        options.host.should.equal('arma-server-test')
+        done()
+        return new Promise(function () {})
+      }
+      var server = runningServer('arma3')
+      server.instance = { host: 'arma-server-test' }
+      server.queryStatus()
     })
 
     it('should store state of running server', function (done) {
@@ -213,6 +225,143 @@ describe('Server', function () {
       var notifications = []
       startServer(notifications)
       notifications.should.eql([{ type: 'error', title: 'Starting test failed', message: "EACCES: permission denied, open '/arma3/server.cfg'" }])
+    })
+  })
+
+  describe('Docker launcher', function () {
+    var original = {}
+    var started
+    var attached
+    var launcher
+
+    function container (name) {
+      var instance = new events.EventEmitter()
+      instance.stdout = new events.EventEmitter()
+      instance.stderr = new events.EventEmitter()
+      instance.name = name
+      instance.pid = name
+      instance.kill = function () {
+        instance.emit('close', null, 'SIGTERM')
+      }
+      instance.stats = function () {
+        return Promise.resolve({ cpu: 50, memory: 2048 })
+      }
+      return instance
+    }
+
+    beforeEach(function () {
+      started = []
+      attached = []
+      launcher = {
+        start: function (options) {
+          started.push(options)
+          return container('arma-server-' + options.serverId + (options.role === 'server' ? '' : '-' + options.role))
+        },
+        attach: function (name) {
+          attached.push(name)
+          return container(name)
+        }
+      }
+      original.forConfig = DockerLauncher.forConfig
+      DockerLauncher.forConfig = function () {
+        return launcher
+      }
+      ;['armaServerPath', 'writeServerConfig'].forEach(function (method) {
+        original[method] = ArmaServer.Server.prototype[method]
+      })
+      ArmaServer.Server.prototype.armaServerPath = function () {
+        return '/arma3/arma3server_x64'
+      }
+      ArmaServer.Server.prototype.writeServerConfig = function () {}
+    })
+
+    afterEach(function () {
+      DockerLauncher.forConfig = original.forConfig
+      ArmaServer.Server.prototype.armaServerPath = original.armaServerPath
+      ArmaServer.Server.prototype.writeServerConfig = original.writeServerConfig
+    })
+
+    var logged
+    var logs = {
+      logServerProcess: function (instance, id, suffix) {
+        logged.push(suffix)
+      },
+      cleanupOldLogFiles: function () {}
+    }
+
+    function dockerServer (options) {
+      logged = []
+      return new Server({ game: 'arma3_x64', type: 'linux', path: '/arma3', launcher: 'docker' }, logs, modsManager, Object.assign({ title: 'test', port: 2302 }, options))
+    }
+
+    it('should start the server in a container', function () {
+      var server = dockerServer({ mods: ['111'] })
+      server.start()
+
+      started.length.should.equal(1)
+      started[0].should.eql({
+        serverId: 'test',
+        role: 'server',
+        executable: '/arma3/arma3server_x64',
+        args: ['-mod=' + path.join(workshopPath, '111'), '-port=2302', '-config=' + path.join('configs', 'test')],
+        cwd: '/arma3',
+        paths: [path.join(workshopPath, '111')],
+        ports: [2302, 2303, 2304, 2305, 2306],
+        folder: undefined
+      })
+      server.pid.should.equal('arma-server-test')
+      logged.should.eql(['server'])
+      server.instance.kill()
+    })
+
+    it('should start headless clients in the network of the server', function () {
+      var server = dockerServer({ number_of_headless_clients: 2, password: 'secret' })
+      server.start()
+      server.startHeadlessClientsIfNeeded()
+
+      started.length.should.equal(3)
+      started[1].role.should.equal('hc_1')
+      started[1].networkOf.should.equal('arma-server-test')
+      started[1].args.should.eql(['-connect=127.0.0.1', '-password=secret', '-port=2302', '-client'])
+      started[2].role.should.equal('hc_2')
+      logged.should.eql(['server', 'hc_1', 'hc_2'])
+      server.instance.kill()
+    })
+
+    it('should query processes from container stats', function (done) {
+      var server = dockerServer({ number_of_headless_clients: 1 })
+      server.start()
+      server.startHeadlessClients()
+      server.on('state', function () {
+        server.processes.map(function (processes) {
+          return processes.name + ' ' + processes.cpuFormatted
+        }).should.eql(['Server 50 %', 'Headless 1 50 %'])
+        server.removeAllListeners('state')
+        server.instance.kill()
+        done()
+      })
+      server.queryProcesses()
+    })
+
+    it('should attach to running containers', function () {
+      var server = dockerServer({ number_of_headless_clients: 1 })
+      server.attach(launcher, [
+        { name: 'arma-server-test-hc_1', role: 'hc_1', folder: null },
+        { name: 'arma-server-test', role: 'server', folder: '/virtual/arma-server-1' }
+      ])
+
+      attached.should.eql(['arma-server-test', 'arma-server-test-hc_1'])
+      started.should.eql([])
+      server.pid.should.equal('arma-server-test')
+      server.path.should.equal('/virtual/arma-server-1')
+      server.virtualServerFolder.should.equal('/virtual/arma-server-1')
+      server.headlessClientInstances.length.should.equal(1)
+      logged.should.eql(['server', 'hc_1'])
+
+      server.startHeadlessClientsIfNeeded()
+      started.should.eql([])
+      server.virtualServerFolder = null // Nothing to remove in the test
+      server.instance.kill()
     })
   })
 

@@ -259,4 +259,24 @@ describe('VirtualServer', function () {
       checkForFile('keys/mod_222.bikey', done)
     })
   })
+
+  describe('configured folder', function () {
+    var root
+
+    afterEach(function () {
+      fs.rmSync(root, { recursive: true, force: true })
+    })
+
+    it('should create virtual servers in virtualServer.path', function () {
+      root = fs.mkdtempSync(path.join(os.tmpdir(), 'arma-virtual-test-'))
+      var gameFolder = path.join(root, 'arma3')
+      var parent = path.join(root, 'virtual', 'servers')
+      fs.mkdirSync(gameFolder)
+
+      return virtualServer.create({ path: gameFolder, virtualServer: { path: parent } }, []).then(function (folder) {
+        path.dirname(folder).should.equal(parent)
+        path.basename(folder).should.startWith('arma-server-')
+      })
+    })
+  })
 })
