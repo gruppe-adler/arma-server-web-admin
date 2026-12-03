@@ -25,8 +25,26 @@ module.exports = {
     '@mod1',
     '@mod2',
   ],
+  launcher: 'process', // Start servers as child processes, or 'docker' to start each in its own container
+  docker: { // Containers of the docker launcher, see README
+    socket: '/var/run/docker.sock', // Docker socket or the socket of a socket proxy, see README, or host and port instead
+    // host: 'docker-socket-proxy',
+    // port: 2375,
+    image: 'ghcr.io/gruppe-adler/arma-server-web-admin:latest', // Image with the 32-bit runtime, the game is mounted
+    network: 'host', // Or a user-defined network shared with the web admin, game ports are published then
+    mounts: [ // Folders of the server containers at the same paths as for the web admin: game, mods, profiles, virtual servers
+      // { source: '/srv/arma3', target: '/srv/arma3' }, // source is a host folder or a volume name
+      // { source: '/srv/workshop', target: '/srv/workshop', readOnly: true },
+    ],
+    user: '', // User of the server containers, defaults to the user of the image
+    cpus: null, // CPU limit per container, e.g. 2
+    memory: null, // Memory limit per container, e.g. '8g'
+    env: {}, // Environment variables of the server containers
+    name: 'arma-server', // Prefix of container names, separates web admins sharing one Docker
+  },
   virtualServer: {
     enabled: false, // If virtual servers should be used
+    path: '', // Folder of the virtual server folders, defaults to the temp folder, mount it for the docker launcher
     fileExtensions: [ // Extra files in root of server folder that should be copied to virtual servers
       '.json'
     ],

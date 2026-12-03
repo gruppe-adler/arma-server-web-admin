@@ -216,6 +216,90 @@ SteamCMD is installed on first use to `/home/node/.config/steamcmd` and keeps th
 Mount both to avoid downloading SteamCMD and logging in again for every new container.
 Mount the folder configured as `steam.path` to keep downloaded Workshop mods.
 
+### Servers in their own containers
+
+With `launcher: 'docker'` (`LAUNCHER=docker`), the web admin starts each server and headless client in its own container instead of as a child process:
+
+- Servers keep running when the web admin restarts or updates. On startup, the web admin takes over its running containers again.
+- Mods with native extensions and mission scripts only see the folders in `docker.mounts`, not the Steam login, `config.js` or `servers.json`.
+- Containers run without capabilities, with `no-new-privileges`, and with optional `docker.cpus` and `docker.memory` limits.
+
+The server containers use the web admin image by default, because it has the 32-bit runtime the server needs. The game itself stays in the mounted game folder, so it is still installed and updated by the web admin.
+
+All folders the server needs must be in `docker.mounts`, at the **same paths** as in the web admin container: the game, Workshop and local mods, profiles, and `virtualServer.path`. The web admin writes the server config and the virtual server links there, and the server reads them at the same paths. A server whose folders are not mounted fails to start with a message naming them.
+
+With `network: 'host'`, the servers use the host network like before. With a user-defined network, the game ports (port to port + 4, UDP) are published on the host. The web admin must be on the same network to query the servers by container name. Headless clients share the network of their server.
+
+The web admin needs the Docker API. Full access to it amounts to root access on the host, so put [wollomatic/socket-proxy](https://github.com/wollomatic/socket-proxy) in front of the Docker socket. It only allows what the web admin needs:
+
+- list containers
+- create containers with bind mounts from the game folder only
+- start, stop, wait for, inspect, read the output and stats of, and remove containers named `arma-server-*`
+- pull images
+
+```yaml
+services:
+  socket-proxy:
+    image: wollomatic/socket-proxy:1.14.0
+    restart: unless-stopped
+    user: "1000:${DOCKER_GID}" # Group of the Docker socket: getent group docker
+    read_only: true
+    mem_limit: 64M
+    cap_drop: [ALL]
+    security_opt: [no-new-privileges]
+    network_mode: none
+    command:
+      - -proxysocketendpoint=/run/socket-proxy/docker.sock
+      - -allowGET=(/v1\.[0-9]+)?/containers/json
+      - -allowGET=(/v1\.[0-9]+)?/containers/arma-server-[a-zA-Z0-9_.-]+/(json|logs|stats)
+      - -allowPOST=(/v1\.[0-9]+)?/containers/create
+      - -allowPOST=(/v1\.[0-9]+)?/containers/arma-server-[a-zA-Z0-9_.-]+/(start|stop|wait)
+      - -allowPOST=(/v1\.[0-9]+)?/images/create
+      - -allowDELETE=(/v1\.[0-9]+)?/containers/arma-server-[a-zA-Z0-9_.-]+
+      - -allowbindmountfrom=/srv/arma
+      - -watchdoginterval=3600
+      - -stoponwatchdog
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - socket-proxy:/run/socket-proxy
+
+  web-admin:
+    image: ghcr.io/gruppe-adler/arma-server-web-admin
+    restart: unless-stopped
+    network_mode: host
+    depends_on: [socket-proxy]
+    environment:
+      GAME_TYPE: arma3_x64
+      GAME_PATH: /srv/arma/game
+      LAUNCHER: docker
+      DOCKER_HOST: unix:///run/socket-proxy/docker.sock
+      DOCKER_MOUNTS: "/srv/arma/game:/srv/arma/game,/srv/arma/profiles:/home/node/.local/share/Arma 3 - Other Profiles"
+    volumes:
+      - socket-proxy:/run/socket-proxy
+      - /srv/arma/game:/srv/arma/game
+      - /srv/arma/profiles:/home/node/.local/share/Arma 3 - Other Profiles
+      - ./servers.json:/app/servers.json
+
+volumes:
+  socket-proxy: # Only the web admin (uid 1000) can open the socket of the proxy
+    driver_opts:
+      type: tmpfs
+      device: tmpfs
+      o: uid=1000,gid=1000,mode=0700
+```
+
+Start it with `DOCKER_GID=$(getent group docker | cut -d: -f3) docker compose up -d`.
+
+The proxy and the web admin share the socket on a tmpfs volume, which only uid 1000 can open. So the proxy needs no network, and the web admin can use the host network.
+
+Keep the proxy in step with the web admin settings:
+
+- `-allowbindmountfrom` must contain every host folder of `DOCKER_MOUNTS`, separated by commas.
+- The `arma-server-` in the patterns must match `DOCKER_NAME`. Containers are named `arma-server-<server id>` and `arma-server-<server id>-hc_<n>`. Change the prefix when several web admins share one Docker.
+- Remove the `/images/create` line to only allow images that are already pulled.
+
+The proxy only checks paths and bind mounts. It does not check `Privileged`, capabilities, devices or host namespaces in a new container. Someone who takes over the web admin can still create a privileged container, which is root on the host. Without the proxy, they could additionally reach every other container, read its secrets and exec into it.
+
 ### Environment Variables
 
 Key | Description
@@ -228,5 +312,14 @@ SERVER_MODS | Mods to be loaded as server side only mods
 SERVER_PARAMETERS | Additional parameters to pass on server launch
 SERVER_PREFIX | Prefix on all server names
 SERVER_SUFFIX | Suffix on all server names
+LAUNCHER | `process` (default) or `docker` to start servers in their own containers
+DOCKER_HOST | Docker API, `unix:///var/run/docker.sock` (default), the socket of a socket proxy like `unix:///run/socket-proxy/docker.sock`, or `tcp://host:port`
+DOCKER_IMAGE | Image of the server containers, defaults to `ghcr.io/gruppe-adler/arma-server-web-admin:latest`
+DOCKER_NETWORK | Network of the server containers, defaults to `host`
+DOCKER_MOUNTS | Folders of the server containers as `source:target[:ro]`, separated by commas
+DOCKER_USER | User of the server containers, defaults to the user of the image
+DOCKER_CPUS | CPU limit per server container, e.g. `2`
+DOCKER_MEMORY | Memory limit per server container, e.g. `8g`
+DOCKER_NAME | Prefix of the container names, defaults to `arma-server`
 
 Keycloak login (`ssoConfig`, `requiredRole`) and the other settings from `config.js.example` are configured in `config.docker.js`.
