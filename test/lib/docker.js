@@ -52,7 +52,10 @@ describe('Docker', function () {
     var handler
 
     beforeEach(function (done) {
-      socketPath = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'docker-test-')), 'docker.sock')
+      // Docker Desktop on Windows listens on a named pipe as well
+      socketPath = process.platform === 'win32'
+        ? '\\\\.\\pipe\\docker-test-' + process.pid + '-' + Date.now()
+        : path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'docker-test-')), 'docker.sock')
       requests = []
       server = http.createServer(function (req, res) {
         var chunks = []
@@ -71,7 +74,9 @@ describe('Docker', function () {
     afterEach(function (done) {
       server.closeAllConnections()
       server.close(function () {
-        fs.rmSync(path.dirname(socketPath), { recursive: true, force: true })
+        if (process.platform !== 'win32') {
+          fs.rmSync(path.dirname(socketPath), { recursive: true, force: true })
+        }
         done()
       })
     })
